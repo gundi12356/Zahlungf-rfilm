@@ -1,0 +1,1096 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#3d9434" />
+  <title>Zahlungs-Screen</title>
+  <style>
+    :root {
+      --green-bg: #3d9434;
+      --prep-bg: #eff1f2;
+      --banner-bg: rgba(20, 62, 16, 0.88);
+      --card-bg: #ffffff;
+      --divider: #e3e6e4;
+      --text-dark: #1d211e;
+      --text-body: #2a2f2b;
+      --font-ui: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      background: #0a0b0a;
+      font-family: var(--font-ui);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .phone {
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      max-height: 932px;
+      position: relative;
+      overflow: hidden;
+      background: var(--prep-bg);
+      transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    @media (min-width: 520px) {
+      .phone {
+        height: min(96dvh, 932px);
+        border-radius: 36px;
+        box-shadow: 0 24px 70px rgba(0,0,0,0.65);
+      }
+    }
+    .phone.is-success { background: var(--green-bg); }
+
+    .screen {
+      display: none;
+      height: 100%;
+      width: 100%;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: calc(var(--safe-top) + 12px) 16px calc(var(--safe-bottom) + 16px);
+      position: relative;
+    }
+    .screen.active { display: flex; }
+
+    /* Setup Screen (scrollable on small iPhones) */
+    .setup-scroll {
+      height: 100%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 6px 0 18px;
+    }
+    .setup-wrap {
+      width: 100%;
+      background: #f6f7f8;
+      border-radius: 24px;
+      padding: 18px;
+      display: grid;
+      gap: 11px;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.28);
+    }
+    .setup-wrap h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-dark);
+    }
+    .setup-sub {
+      margin: -6px 0 2px;
+      font-size: 12px;
+      color: #5b635d;
+    }
+    .setup-wrap label.field {
+      display: grid;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #39403b;
+    }
+    .setup-wrap input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #cdd4ce;
+      font-size: 16px;
+      font-family: var(--font-ui);
+      background: #fff;
+      color: var(--text-dark);
+    }
+    .upload-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .btn-mini {
+      border: 1px solid #c5cdc6;
+      background: #fff;
+      color: #1d211e;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-mini.save {
+      background: #e6f2e6;
+      border-color: #8cc28a;
+      color: #1b5e1d;
+    }
+    .library-box {
+      background: #fff;
+      border: 1px solid #dde3de;
+      border-radius: 14px;
+      padding: 10px;
+      display: grid;
+      gap: 8px;
+    }
+    .library-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #2c332e;
+    }
+    .library-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+    .lib-item {
+      position: relative;
+      border: 2px solid transparent;
+      border-radius: 10px;
+      background: #f2f4f3;
+      padding: 4px;
+      cursor: pointer;
+      display: grid;
+      gap: 3px;
+      align-items: center;
+      justify-items: center;
+    }
+    .lib-item.selected {
+      border-color: #2b7d28;
+      background: #e8f5e8;
+    }
+    .lib-thumb {
+      width: 100%;
+      height: 46px;
+      object-fit: contain;
+      border-radius: 6px;
+      background: #fff;
+    }
+    .lib-tag {
+      font-size: 9px;
+      font-weight: 700;
+      color: #465049;
+      text-transform: uppercase;
+    }
+    .lib-del {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 0;
+      background: #d93829;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .selected-preview {
+      display: flex;
+      gap: 10px;
+      font-size: 11px;
+      color: #454d47;
+    }
+    .selected-preview > div {
+      flex: 1;
+      background: #fff;
+      border: 1px solid #dde3de;
+      border-radius: 10px;
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .selected-preview img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      border-radius: 6px;
+      background: #f4f5f4;
+      flex-shrink: 0;
+    }
+    .selected-preview span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #39403b;
+      cursor: pointer;
+    }
+    .btn-start {
+      margin-top: 2px;
+      border: 0;
+      border-radius: 999px;
+      padding: 14px 18px;
+      background: #2b7d28;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      font-family: var(--font-ui);
+      cursor: pointer;
+    }
+
+    /* Notification Banner (Screenshot-Style + Swipe Up to Dismiss) */
+    .banner {
+      position: absolute;
+      top: calc(var(--safe-top) + 10px);
+      left: 11px;
+      right: 11px;
+      z-index: 40;
+      background: var(--banner-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      color: #fff;
+      border-radius: 22px;
+      padding: 12px 14px;
+      display: flex;
+      gap: 11px;
+      align-items: center;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.34);
+      border: 1px solid rgba(255,255,255,0.12);
+      transform: translate3d(0, -180px, 0);
+      opacity: 0;
+      pointer-events: none;
+      touch-action: none;
+      user-select: none;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+    .banner.show {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .banner.dragging {
+      transition: none;
+      opacity: 1;
+    }
+
+    .banner-icon-wrap {
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      border-radius: 10px;
+      background: #ffffff;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .banner-icon-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: none;
+    }
+    .banner-icon-fallback {
+      font-size: 11px;
+      font-weight: 800;
+      color: #1e241f;
+      letter-spacing: 0.02em;
+    }
+
+    .banner-content { flex: 1; min-width: 0; }
+    .banner-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 2px;
+    }
+    .banner-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .apple-emoji {
+      font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+      font-style: normal;
+      font-weight: 400;
+      font-size: 15px;
+      line-height: 1;
+      display: inline-block;
+    }
+    .banner-time {
+      font-size: 12.5px;
+      color: rgba(255,255,255,0.72);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    .banner-msg {
+      font-size: 13.5px;
+      line-height: 1.28;
+      color: rgba(255,255,255,0.95);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Animated Hexagon */
+    .status-area {
+      margin-top: clamp(58px, 11vh, 96px);
+      text-align: center;
+      color: #fff;
+      transition: color 0.35s ease;
+      flex-shrink: 0;
+    }
+    .phone:not(.is-success) .status-area { color: #5b636a; }
+
+    .hex-stage {
+      width: 72px;
+      height: 78px;
+      margin: 0 auto 18px;
+      position: relative;
+    }
+    .hex-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    .hex-outline {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 3.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 210;
+      stroke-dashoffset: 210;
+      animation: hexStrokeLoop 3.2s cubic-bezier(0.42, 0, 0.2, 1) infinite;
+    }
+    .hex-solid-group {
+      opacity: 0;
+      transform-origin: 36px 39px;
+      transform: scale(0.86);
+    }
+    .phone.is-success .hex-solid-group {
+      animation: hexPopCheck 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+    .phone:not(.is-success) .hex-outline {
+      animation: hexPrepSpin 1.35s ease-in-out infinite;
+    }
+
+    @keyframes hexPrepSpin {
+      0%   { stroke-dashoffset: 210; }
+      50%  { stroke-dashoffset: 35; }
+      100% { stroke-dashoffset: -210; }
+    }
+    @keyframes hexStrokeLoop {
+      0%   { stroke-dashoffset: 210; opacity: 1; }
+      28%  { stroke-dashoffset: 0;   opacity: 1; }
+      46%  { stroke-dashoffset: 0;   opacity: 1; }
+      50%  { stroke-dashoffset: 0;   opacity: 0; }
+      72%  { stroke-dashoffset: 210; opacity: 0; }
+      76%  { stroke-dashoffset: 210; opacity: 1; }
+      100% { stroke-dashoffset: 0;   opacity: 1; }
+    }
+    @keyframes hexPopCheck {
+      0%, 44% { opacity: 0; transform: scale(0.82); }
+      50%     { opacity: 1; transform: scale(1.06); }
+      54%, 68%{ opacity: 1; transform: scale(1); }
+      73%, 100%{ opacity: 0; transform: scale(0.88); }
+    }
+
+    .status-text {
+      font-size: clamp(22px, 6.2vw, 27px);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .phone:not(.is-success) .status-text {
+      font-size: 20px;
+      font-weight: 500;
+      color: #6b7278;
+    }
+
+    /* White Receipt Card */
+    .card-wrap {
+      margin-top: auto;
+      margin-bottom: 12px;
+      transition: opacity 0.35s ease;
+      flex-shrink: 0;
+    }
+    .phone:not(.is-success) .card-wrap { opacity: 0.72; }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.14);
+      text-align: center;
+    }
+    .card-section {
+      padding: 14px 18px 16px;
+      position: relative;
+    }
+    .card-section.with-divider {
+      border-bottom: 1px solid var(--divider);
+    }
+    .notch-divider {
+      position: relative;
+      height: 1px;
+      background: var(--divider);
+    }
+    .notch-divider::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 12px;
+      height: 12px;
+      background: var(--card-bg);
+      border-right: 1px solid var(--divider);
+      border-bottom: 1px solid var(--divider);
+      transform: translate(-50%, -50%) rotate(45deg);
+    }
+
+    .row-label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-dark);
+      text-align: left;
+      letter-spacing: -0.01em;
+      margin-bottom: 8px;
+    }
+    .amount-val {
+      font-size: clamp(30px, 9vw, 38px);
+      font-weight: 400;
+      letter-spacing: -0.025em;
+      color: var(--text-body);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.08;
+      padding: 2px 0;
+    }
+    .dt-val {
+      font-size: clamp(18px, 5.2vw, 22px);
+      font-weight: 400;
+      color: var(--text-body);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+      padding: 2px 0;
+    }
+    .recipient-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 86px;
+      padding-top: 2px;
+    }
+    .recipient-img {
+      max-width: 82%;
+      max-height: 86px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: none;
+    }
+    .recipient-fallback {
+      width: 68px;
+      height: 68px;
+      border-radius: 999px;
+      background: #141615;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .close-btn {
+      width: 100%;
+      border: 0;
+      border-radius: 999px;
+      padding: 16px 20px;
+      background: #ffffff;
+      color: #1d211e;
+      font-size: 18px;
+      font-weight: 500;
+      font-family: var(--font-ui);
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="phone" class="phone">
+    <section id="setupScreen" class="screen active">
+      <div class="setup-scroll">
+        <form id="setupForm" class="setup-wrap">
+          <h1>Szenen-Eingabe (Netlify iOS v6)</h1>
+          <div class="setup-sub">Bilder werden komprimiert & lokal im Browser gespeichert (IndexedDB).</div>
+
+          <label class="field">
+            Betrag (CHF)
+            <input id="amountInput" type="text" inputmode="decimal" value="26.00" required />
+          </label>
+
+          <label class="field">
+            Name des Empfängers (für Pop-up-Text)
+            <input id="recipientInput" type="text" value="Turnshow DTV/TV Bar" required />
+          </label>
+
+          <div class="selected-preview">
+            <div>
+              <img id="previewRecipient" alt="" />
+              <span id="previewRecipientName">Karte: Standard</span>
+            </div>
+            <div>
+              <img id="previewPopup" alt="" />
+              <span id="previewPopupName">Pop-up: Standard</span>
+            </div>
+          </div>
+
+          <div class="upload-row">
+            <input id="recipientFileInput" type="file" accept="image/*" style="display:none" />
+            <input id="popupFileInput" type="file" accept="image/*" style="display:none" />
+            <button type="button" id="pickRecipientBtn" class="btn-mini">+ Karten-Bild</button>
+            <button type="button" id="pickPopupBtn" class="btn-mini">+ Pop-up-Bild</button>
+            <button type="button" id="savePresetBtn" class="btn-mini save">Set speichern</button>
+          </div>
+
+          <div class="library-box">
+            <div class="library-head">
+              <span>Gespeicherte Bilder (lokal)</span>
+              <span id="libCount">0</span>
+            </div>
+            <div id="libraryGrid" class="library-grid"></div>
+          </div>
+
+          <label class="check-row">
+            <input id="prepToggle" type="checkbox" checked />
+            Start mit „Die Zahlung wird vorbereitet“ (wie Video)
+          </label>
+
+          <button type="submit" class="btn-start">Start</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="payScreen" class="screen">
+      <div id="banner" class="banner" role="status" aria-live="polite">
+        <div class="banner-icon-wrap">
+          <img id="bannerImg" class="banner-icon-img" alt="Pop-up Logo" />
+          <span id="bannerFallback" class="banner-icon-fallback">LOGO</span>
+        </div>
+        <div class="banner-content">
+          <div class="banner-header">
+            <span class="banner-title">
+              <span class="apple-emoji" aria-hidden="true">✅</span>
+              Zahlung erfolgreich
+            </span>
+            <span class="banner-time">jetzt</span>
+          </div>
+          <div id="bannerMsg" class="banner-msg"></div>
+        </div>
+      </div>
+
+      <div class="status-area">
+        <div class="hex-stage">
+          <svg class="hex-svg" viewBox="0 0 72 78" aria-hidden="true">
+            <polygon
+              class="hex-outline"
+              points="36,5 65,22 65,56 36,73 7,56 7,22"
+            />
+            <g class="hex-solid-group">
+              <polygon
+                fill="#ffffff"
+                points="36,5 65,22 65,56 36,73 7,56 7,22"
+              />
+              <polyline
+                fill="none"
+                stroke="#3d9434"
+                stroke-width="6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                points="23,40 32,49 49,30"
+              />
+            </g>
+          </svg>
+        </div>
+        <div id="statusText" class="status-text">Zahlung erfolgreich</div>
+      </div>
+
+      <div class="card-wrap">
+        <div class="card">
+          <div class="card-section with-divider">
+            <div class="row-label">Betrag</div>
+            <div id="cardAmount" class="amount-val">CHF 26.00</div>
+          </div>
+
+          <div class="card-section">
+            <div class="row-label">Datum / Zeit</div>
+            <div id="cardDateTime" class="dt-val">27.12.2026 | 00:21</div>
+          </div>
+
+          <div class="notch-divider"></div>
+
+          <div class="card-section">
+            <div class="row-label">Empfänger</div>
+            <div class="recipient-box">
+              <img id="cardRecipientImg" class="recipient-img" alt="Empfänger" />
+              <div id="cardRecipientFallback" class="recipient-fallback">TV</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button id="closeBtn" type="button" class="close-btn">Schliessen</button>
+    </section>
+  </div>
+
+  <script>
+    const DB_NAME = "FilmPropMediaDB";
+    const STORE_NAME = "images";
+    const META_KEY = "film_prop_v6_meta";
+
+    const phone = document.getElementById("phone");
+    const setupScreen = document.getElementById("setupScreen");
+    const payScreen = document.getElementById("payScreen");
+    const setupForm = document.getElementById("setupForm");
+
+    const amountInput = document.getElementById("amountInput");
+    const recipientInput = document.getElementById("recipientInput");
+    const prepToggle = document.getElementById("prepToggle");
+
+    const recipientFileInput = document.getElementById("recipientFileInput");
+    const popupFileInput = document.getElementById("popupFileInput");
+    const pickRecipientBtn = document.getElementById("pickRecipientBtn");
+    const pickPopupBtn = document.getElementById("pickPopupBtn");
+    const savePresetBtn = document.getElementById("savePresetBtn");
+
+    const libraryGrid = document.getElementById("libraryGrid");
+    const libCount = document.getElementById("libCount");
+    const previewRecipient = document.getElementById("previewRecipient");
+    const previewPopup = document.getElementById("previewPopup");
+    const previewRecipientName = document.getElementById("previewRecipientName");
+    const previewPopupName = document.getElementById("previewPopupName");
+
+    const banner = document.getElementById("banner");
+    const bannerImg = document.getElementById("bannerImg");
+    const bannerFallback = document.getElementById("bannerFallback");
+    const bannerMsg = document.getElementById("bannerMsg");
+
+    const statusText = document.getElementById("statusText");
+    const cardAmount = document.getElementById("cardAmount");
+    const cardDateTime = document.getElementById("cardDateTime");
+    const cardRecipientImg = document.getElementById("cardRecipientImg");
+    const cardRecipientFallback = document.getElementById("cardRecipientFallback");
+    const closeBtn = document.getElementById("closeBtn");
+
+    let db = null;
+    let savedImages = [];
+    let selectedRecipientId = null;
+    let selectedPopupId = null;
+    let timers = [];
+    let autoHideTimer = null;
+
+    let isDragging = false;
+    let startY = 0;
+    let currentDeltaY = 0;
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const d = req.result;
+          if (!d.objectStoreNames.contains(STORE_NAME)) {
+            d.createObjectStore(STORE_NAME, { keyPath: "id" });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbGetAll() {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const req = tx.objectStore(STORE_NAME).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbPut(item) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(item);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function dbDelete(id) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function compressImage(file, maxSize = 600, quality = 0.85) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const ratio = Math.min(1, maxSize / Math.max(img.width, img.height));
+            const w = Math.max(1, Math.round(img.width * ratio));
+            const h = Math.max(1, Math.round(img.height * ratio));
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            const mime = file.type === "image/png" ? "image/png" : "image/jpeg";
+            const dataUrl = mime === "image/png"
+              ? canvas.toDataURL("image/png")
+              : canvas.toDataURL("image/jpeg", quality);
+            resolve(dataUrl);
+          };
+          img.onerror = reject;
+          img.src = String(reader.result || "");
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function saveMeta() {
+      try {
+        localStorage.setItem(META_KEY, JSON.stringify({
+          amount: amountInput.value,
+          recipient: recipientInput.value,
+          usePrep: prepToggle.checked,
+          selectedRecipientId,
+          selectedPopupId
+        }));
+      } catch (_) {}
+    }
+
+    function loadMeta() {
+      try {
+        const raw = localStorage.getItem(META_KEY);
+        if (!raw) return;
+        const m = JSON.parse(raw);
+        if (m.amount) amountInput.value = m.amount;
+        if (m.recipient) recipientInput.value = m.recipient;
+        if (typeof m.usePrep === "boolean") prepToggle.checked = m.usePrep;
+        selectedRecipientId = m.selectedRecipientId || null;
+        selectedPopupId = m.selectedPopupId || null;
+      } catch (_) {}
+    }
+
+    function findImage(id) {
+      return savedImages.find((x) => x.id === id) || null;
+    }
+
+    function renderPreviews() {
+      const r = findImage(selectedRecipientId);
+      const p = findImage(selectedPopupId);
+
+      if (r) {
+        previewRecipient.src = r.dataUrl;
+        previewRecipient.style.display = "block";
+        previewRecipientName.textContent = `Karte: ${r.name}`;
+      } else {
+        previewRecipient.removeAttribute("src");
+        previewRecipient.style.display = "none";
+        previewRecipientName.textContent = "Karte: Standard";
+      }
+
+      if (p) {
+        previewPopup.src = p.dataUrl;
+        previewPopup.style.display = "block";
+        previewPopupName.textContent = `Pop-up: ${p.name}`;
+      } else {
+        previewPopup.removeAttribute("src");
+        previewPopup.style.display = "none";
+        previewPopupName.textContent = "Pop-up: Standard";
+      }
+    }
+
+    function renderLibrary() {
+      libCount.textContent = String(savedImages.length);
+      libraryGrid.innerHTML = "";
+
+      if (savedImages.length === 0) {
+        libraryGrid.innerHTML = `<div style="grid-column:1/-1;font-size:11px;color:#6c756e;padding:6px;">Noch keine Bilder gespeichert.</div>`;
+        renderPreviews();
+        return;
+      }
+
+      savedImages.forEach((item) => {
+        const isRec = item.id === selectedRecipientId;
+        const isPop = item.id === selectedPopupId;
+
+        const el = document.createElement("div");
+        el.className = `lib-item ${(isRec || isPop) ? "selected" : ""}`;
+        el.innerHTML = `
+          <button type="button" class="lib-del" title="Löschen">×</button>
+          <img class="lib-thumb" src="${item.dataUrl}" alt="${item.name}" />
+          <span class="lib-tag">${isRec && isPop ? "Karte+Pop" : isRec ? "Karte" : isPop ? "Pop-up" : "Bild"}</span>
+        `;
+
+        el.addEventListener("click", (e) => {
+          if (e.target.classList.contains("lib-del")) return;
+          if (selectedRecipientId !== item.id && selectedPopupId !== item.id) {
+            selectedRecipientId = item.id;
+          } else if (selectedRecipientId === item.id && selectedPopupId !== item.id) {
+            selectedPopupId = item.id;
+          } else {
+            selectedRecipientId = null;
+            selectedPopupId = null;
+          }
+          saveMeta();
+          renderLibrary();
+        });
+
+        el.querySelector(".lib-del").addEventListener("click", async (e) => {
+          e.stopPropagation();
+          await dbDelete(item.id);
+          if (selectedRecipientId === item.id) selectedRecipientId = null;
+          if (selectedPopupId === item.id) selectedPopupId = null;
+          savedImages = savedImages.filter((x) => x.id !== item.id);
+          saveMeta();
+          renderLibrary();
+        });
+
+        libraryGrid.appendChild(el);
+      });
+
+      renderPreviews();
+    }
+
+    async function handleFileUpload(file, role) {
+      if (!file) return;
+      const dataUrl = await compressImage(file, role === "popup" ? 320 : 720, 0.86);
+      const item = {
+        id: `img_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        name: file.name.replace(/\.[^.]+$/, ""),
+        dataUrl,
+        createdAt: Date.now()
+      };
+      await dbPut(item);
+      savedImages.unshift(item);
+      if (role === "recipient") selectedRecipientId = item.id;
+      if (role === "popup") selectedPopupId = item.id;
+      saveMeta();
+      renderLibrary();
+    }
+
+    pickRecipientBtn.addEventListener("click", () => recipientFileInput.click());
+    pickPopupBtn.addEventListener("click", () => popupFileInput.click());
+
+    recipientFileInput.addEventListener("change", async () => {
+      const f = recipientFileInput.files?.[0];
+      recipientFileInput.value = "";
+      if (f) await handleFileUpload(f, "recipient");
+    });
+
+    popupFileInput.addEventListener("change", async () => {
+      const f = popupFileInput.files?.[0];
+      popupFileInput.value = "";
+      if (f) await handleFileUpload(f, "popup");
+    });
+
+    savePresetBtn.addEventListener("click", () => {
+      saveMeta();
+      savePresetBtn.textContent = "Gespeichert ✓";
+      setTimeout(() => { savePresetBtn.textContent = "Set speichern"; }, 1200);
+    });
+
+    function clearTimers() {
+      timers.forEach((id) => clearTimeout(id));
+      timers = [];
+      clearAutoHide();
+    }
+
+    function clearAutoHide() {
+      if (autoHideTimer) {
+        clearTimeout(autoHideTimer);
+        autoHideTimer = null;
+      }
+    }
+
+    function hideBanner() {
+      clearAutoHide();
+      isDragging = false;
+      currentDeltaY = 0;
+      banner.classList.remove("dragging");
+      banner.style.transform = "";
+      banner.style.opacity = "";
+      banner.classList.remove("show");
+    }
+
+    function showBanner() {
+      clearAutoHide();
+      isDragging = false;
+      currentDeltaY = 0;
+      banner.classList.remove("dragging");
+      banner.style.transform = "";
+      banner.style.opacity = "";
+      banner.classList.add("show");
+      autoHideTimer = setTimeout(() => hideBanner(), 3000);
+    }
+
+    function formatNow() {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, "0");
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const yyyy = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const min = String(now.getMinutes()).padStart(2, "0");
+      return `${dd}.${mm}.${yyyy} | ${hh}:${min}`;
+    }
+
+    banner.addEventListener("pointerdown", (e) => {
+      if (!banner.classList.contains("show")) return;
+      isDragging = true;
+      startY = e.clientY;
+      currentDeltaY = 0;
+      clearAutoHide();
+      banner.classList.add("dragging");
+      banner.setPointerCapture(e.pointerId);
+    });
+
+    banner.addEventListener("pointermove", (e) => {
+      if (!isDragging) return;
+      const dy = e.clientY - startY;
+      currentDeltaY = dy < 0 ? dy : dy * 0.25;
+      const fade = Math.max(0.25, 1 - Math.abs(Math.min(0, currentDeltaY)) / 120);
+      banner.style.transform = `translate3d(0, ${currentDeltaY}px, 0)`;
+      banner.style.opacity = String(fade);
+    });
+
+    function finishSwipe(e) {
+      if (!isDragging) return;
+      isDragging = false;
+      banner.classList.remove("dragging");
+      if (banner.hasPointerCapture?.(e.pointerId)) {
+        banner.releasePointerCapture(e.pointerId);
+      }
+      if (currentDeltaY < -36) {
+        hideBanner();
+      } else {
+        banner.style.transform = "";
+        banner.style.opacity = "";
+        autoHideTimer = setTimeout(() => hideBanner(), 3000);
+      }
+    }
+
+    banner.addEventListener("pointerup", finishSwipe);
+    banner.addEventListener("pointercancel", finishSwipe);
+
+    setupForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      clearTimers();
+      saveMeta();
+
+      const amount = amountInput.value.trim() || "0.00";
+      const recipient = recipientInput.value.trim() || "Empfänger";
+      const usePrep = prepToggle.checked;
+
+      const recImg = findImage(selectedRecipientId);
+      const popImg = findImage(selectedPopupId);
+
+      cardAmount.textContent = `CHF ${amount}`;
+      cardDateTime.textContent = formatNow();
+
+      if (recImg) {
+        cardRecipientImg.src = recImg.dataUrl;
+        cardRecipientImg.style.display = "block";
+        cardRecipientFallback.style.display = "none";
+      } else {
+        cardRecipientImg.removeAttribute("src");
+        cardRecipientImg.style.display = "none";
+        cardRecipientFallback.style.display = "grid";
+        cardRecipientFallback.textContent = recipient.slice(0, 2).toUpperCase();
+      }
+
+      if (popImg) {
+        bannerImg.src = popImg.dataUrl;
+        bannerImg.style.display = "block";
+        bannerFallback.style.display = "none";
+      } else {
+        bannerImg.removeAttribute("src");
+        bannerImg.style.display = "none";
+        bannerFallback.style.display = "block";
+      }
+
+      bannerMsg.textContent = `Die Zahlung von CHF ${amount} an ${recipient} war erfolgreich`;
+      hideBanner();
+
+      setupScreen.classList.remove("active");
+      payScreen.classList.add("active");
+
+      if (usePrep) {
+        phone.classList.remove("is-success");
+        statusText.textContent = "Die Zahlung wird vorbereitet";
+        timers.push(setTimeout(() => {
+          phone.classList.add("is-success");
+          statusText.textContent = "Zahlung erfolgreich";
+        }, 650));
+        timers.push(setTimeout(() => showBanner(), 1450));
+      } else {
+        phone.classList.add("is-success");
+        statusText.textContent = "Zahlung erfolgreich";
+        timers.push(setTimeout(() => showBanner(), 850));
+      }
+    });
+
+    closeBtn.addEventListener("click", () => {
+      clearTimers();
+      hideBanner();
+      phone.classList.remove("is-success");
+      payScreen.classList.remove("active");
+      setupScreen.classList.add("active");
+    });
+
+    (async function init() {
+      loadMeta();
+      try {
+        db = await openDB();
+        const all = await dbGetAll();
+        savedImages = all.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      } catch (_) {
+        savedImages = [];
+      }
+      renderLibrary();
+    })();
+  </script>
+</body>
+</html>
