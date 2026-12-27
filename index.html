@@ -356,7 +356,7 @@
       overflow: hidden;
     }
 
-    /* Animated Hexagon: weisser Umriss + weisser animierter Haken */
+    /* Animated Hexagon: loopend wie im grauen Prep-Screen */
     .status-area {
       margin-top: clamp(58px, 11vh, 96px);
       text-align: center;
@@ -377,7 +377,7 @@
       overflow: visible;
     }
 
-    /* Prep-Zustand: graue Sechseck-Kontur dreht, Haken aus */
+    /* Prep-Zustand: graue Sechseck-Kontur dreht im Loop, Haken aus */
     .hex-outline {
       fill: none;
       stroke: #5b636a;
@@ -391,30 +391,29 @@
     .hex-check-outline {
       fill: none;
       stroke: #ffffff;
-      stroke-width: 5.2;
+      stroke-width: 4.8;
       stroke-linecap: round;
       stroke-linejoin: round;
-      stroke-dasharray: 64;
-      stroke-dashoffset: 64;
+      stroke-dasharray: 70;
+      stroke-dashoffset: 70;
       opacity: 0;
     }
 
-    /* Success-Zustand: weisser Sechseck-Umriss + weisser animierter Haken-Umriss (wie im Screenshot) */
+    /* Success-Zustand: weisser Sechseck-Umriss + weisser Haken-Umriss im Loop (gleiches Tempo wie Prep) */
     .phone.is-success .hex-outline {
       stroke: #ffffff;
-      stroke-width: 3.8;
+      stroke-width: 3.6;
       stroke-dasharray: 220;
-      stroke-dashoffset: 0;
+      stroke-dashoffset: 220;
       opacity: 1;
-      animation: hexOutlineDraw 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: hexSuccessLoop 2.2s cubic-bezier(0.42, 0, 0.2, 1) infinite;
     }
     .phone.is-success .hex-check-outline {
       stroke: #ffffff;
       stroke-width: 4.8;
-      stroke-dasharray: 64;
-      stroke-dashoffset: 64;
-      opacity: 1;
-      animation: hexCheckDraw 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.22s forwards;
+      stroke-dasharray: 70;
+      stroke-dashoffset: 70;
+      animation: hexCheckLoop 2.2s cubic-bezier(0.42, 0, 0.2, 1) infinite;
     }
 
     @keyframes hexPrepSpin {
@@ -422,13 +421,20 @@
       50%  { stroke-dashoffset: 35; }
       100% { stroke-dashoffset: -210; }
     }
-    @keyframes hexOutlineDraw {
-      0%   { stroke-dashoffset: 220; }
-      100% { stroke-dashoffset: 0; }
+    @keyframes hexSuccessLoop {
+      0%   { stroke-dashoffset: 220; opacity: 1; }
+      38%  { stroke-dashoffset: 0;   opacity: 1; }
+      76%  { stroke-dashoffset: 0;   opacity: 1; }
+      92%  { stroke-dashoffset: 0;   opacity: 0; }
+      100% { stroke-dashoffset: 220; opacity: 0; }
     }
-    @keyframes hexCheckDraw {
-      0%   { stroke-dashoffset: 64; opacity: 1; }
-      100% { stroke-dashoffset: 0; opacity: 1; }
+    @keyframes hexCheckLoop {
+      0%, 24% { stroke-dashoffset: 70; opacity: 0; }
+      26%     { stroke-dashoffset: 70; opacity: 1; }
+      54%     { stroke-dashoffset: 0;  opacity: 1; }
+      76%     { stroke-dashoffset: 0;  opacity: 1; }
+      92%     { stroke-dashoffset: 0;  opacity: 0; }
+      100%    { stroke-dashoffset: 70; opacity: 0; }
     }
 
     .status-text {
