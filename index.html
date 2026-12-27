@@ -356,7 +356,7 @@
       overflow: hidden;
     }
 
-    /* Animated Hexagon (Farben sauber getrennt) */
+    /* Animated Hexagon: weisser Umriss + weisser animierter Haken */
     .status-area {
       margin-top: clamp(58px, 11vh, 96px);
       text-align: center;
@@ -377,7 +377,7 @@
       overflow: visible;
     }
 
-    /* Prep-Zustand: nur graue Sechseck-Kontur dreht */
+    /* Prep-Zustand: graue Sechseck-Kontur dreht, Haken aus */
     .hex-outline {
       fill: none;
       stroke: #5b636a;
@@ -388,19 +388,33 @@
       stroke-dashoffset: 210;
       animation: hexPrepSpin 1.35s ease-in-out infinite;
     }
-    .hex-solid-group {
+    .hex-check-outline {
+      fill: none;
+      stroke: #ffffff;
+      stroke-width: 5.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 64;
+      stroke-dashoffset: 64;
       opacity: 0;
-      transform-origin: 36px 39px;
-      transform: scale(0.86);
     }
 
-    /* Success-Zustand: weisser Sechseck-Haken auf gruenem Hintergrund */
+    /* Success-Zustand: weisser Sechseck-Umriss + weisser animierter Haken-Umriss (wie im Screenshot) */
     .phone.is-success .hex-outline {
       stroke: #ffffff;
-      animation: hexStrokeLoop 3.2s cubic-bezier(0.42, 0, 0.2, 1) infinite;
+      stroke-width: 3.8;
+      stroke-dasharray: 220;
+      stroke-dashoffset: 0;
+      opacity: 1;
+      animation: hexOutlineDraw 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    .phone.is-success .hex-solid-group {
-      animation: hexPopCheck 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    .phone.is-success .hex-check-outline {
+      stroke: #ffffff;
+      stroke-width: 4.8;
+      stroke-dasharray: 64;
+      stroke-dashoffset: 64;
+      opacity: 1;
+      animation: hexCheckDraw 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.22s forwards;
     }
 
     @keyframes hexPrepSpin {
@@ -408,20 +422,13 @@
       50%  { stroke-dashoffset: 35; }
       100% { stroke-dashoffset: -210; }
     }
-    @keyframes hexStrokeLoop {
-      0%   { stroke-dashoffset: 210; opacity: 1; }
-      28%  { stroke-dashoffset: 0;   opacity: 1; }
-      46%  { stroke-dashoffset: 0;   opacity: 1; }
-      50%  { stroke-dashoffset: 0;   opacity: 0; }
-      72%  { stroke-dashoffset: 210; opacity: 0; }
-      76%  { stroke-dashoffset: 210; opacity: 1; }
-      100% { stroke-dashoffset: 0;   opacity: 1; }
+    @keyframes hexOutlineDraw {
+      0%   { stroke-dashoffset: 220; }
+      100% { stroke-dashoffset: 0; }
     }
-    @keyframes hexPopCheck {
-      0%, 44% { opacity: 0; transform: scale(0.82); }
-      50%     { opacity: 1; transform: scale(1.06); }
-      54%, 68%{ opacity: 1; transform: scale(1); }
-      73%, 100%{ opacity: 0; transform: scale(0.88); }
+    @keyframes hexCheckDraw {
+      0%   { stroke-dashoffset: 64; opacity: 1; }
+      100% { stroke-dashoffset: 0; opacity: 1; }
     }
 
     .status-text {
@@ -628,20 +635,10 @@
               class="hex-outline"
               points="36,5 65,22 65,56 36,73 7,56 7,22"
             />
-            <g class="hex-solid-group">
-              <polygon
-                fill="#ffffff"
-                points="36,5 65,22 65,56 36,73 7,56 7,22"
-              />
-              <polyline
-                fill="none"
-                stroke="#3d9434"
-                stroke-width="6"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                points="23,40 32,49 49,30"
-              />
-            </g>
+            <polyline
+              class="hex-check-outline"
+              points="24,39 32.5,47.5 48.5,31.5"
+            />
           </svg>
         </div>
         <div id="statusText" class="status-text">Zahlung erfolgreich</div>
