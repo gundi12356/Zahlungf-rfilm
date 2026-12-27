@@ -69,7 +69,7 @@
     }
     .screen.active { display: flex; }
 
-    /* Setup Screen (scrollable on small iPhones) */
+    /* Setup Screen */
     .setup-scroll {
       height: 100%;
       overflow-y: auto;
@@ -258,7 +258,7 @@
       cursor: pointer;
     }
 
-    /* Notification Banner (Screenshot-Style + Swipe Up to Dismiss) */
+    /* Notification Banner */
     .banner {
       position: absolute;
       top: calc(var(--safe-top) + 10px);
@@ -356,12 +356,11 @@
       overflow: hidden;
     }
 
-    /* Animated Hexagon */
+    /* Animated Hexagon (Farben sauber getrennt) */
     .status-area {
       margin-top: clamp(58px, 11vh, 96px);
       text-align: center;
-      color: #fff;
-      transition: color 0.35s ease;
+      color: #ffffff;
       flex-shrink: 0;
     }
     .phone:not(.is-success) .status-area { color: #5b636a; }
@@ -377,26 +376,31 @@
       height: 100%;
       overflow: visible;
     }
+
+    /* Prep-Zustand: nur graue Sechseck-Kontur dreht */
     .hex-outline {
       fill: none;
-      stroke: currentColor;
+      stroke: #5b636a;
       stroke-width: 3.4;
       stroke-linecap: round;
       stroke-linejoin: round;
       stroke-dasharray: 210;
       stroke-dashoffset: 210;
-      animation: hexStrokeLoop 3.2s cubic-bezier(0.42, 0, 0.2, 1) infinite;
+      animation: hexPrepSpin 1.35s ease-in-out infinite;
     }
     .hex-solid-group {
       opacity: 0;
       transform-origin: 36px 39px;
       transform: scale(0.86);
     }
+
+    /* Success-Zustand: weisser Sechseck-Haken auf gruenem Hintergrund */
+    .phone.is-success .hex-outline {
+      stroke: #ffffff;
+      animation: hexStrokeLoop 3.2s cubic-bezier(0.42, 0, 0.2, 1) infinite;
+    }
     .phone.is-success .hex-solid-group {
       animation: hexPopCheck 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-    }
-    .phone:not(.is-success) .hex-outline {
-      animation: hexPrepSpin 1.35s ease-in-out infinite;
     }
 
     @keyframes hexPrepSpin {
@@ -425,6 +429,7 @@
       font-weight: 400;
       letter-spacing: -0.02em;
       line-height: 1.2;
+      color: #ffffff;
     }
     .phone:not(.is-success) .status-text {
       font-size: 20px;
@@ -716,7 +721,6 @@
     let timers = [];
     let autoHideTimer = null;
 
-    // Status für manuelles Auslösen nach Bildschirm-Tipp
     let waitingForTap = false;
     let tapTriggered = false;
 
@@ -981,7 +985,6 @@
       return `${dd}.${mm}.${yyyy} | ${hh}:${min}`;
     }
 
-    // Tipp irgendwo auf den Zahlungs-Screen löst 2-Sekunden-Countdown aus
     payScreen.addEventListener("click", (e) => {
       if (!waitingForTap || tapTriggered) return;
       if (e.target === closeBtn || closeBtn.contains(e.target)) return;
