@@ -548,7 +548,7 @@
     <section id="setupScreen" class="screen active">
       <div class="setup-scroll">
         <form id="setupForm" class="setup-wrap">
-          <h1>Szenen-Eingabe (Netlify iOS v6)</h1>
+          <h1>Szenen-Eingabe</h1>
           <div class="setup-sub">Bilder werden komprimiert & lokal im Browser gespeichert (IndexedDB).</div>
 
           <label class="field">
@@ -590,7 +590,7 @@
 
           <label class="check-row">
             <input id="prepToggle" type="checkbox" checked />
-            Start mit „Die Zahlung wird vorbereitet“ (wie Video)
+            „Die Zahlung wird vorbereitet“ halten bis Tipp (danach +2 Sek. bis Grün)
           </label>
 
           <button type="submit" class="btn-start">Start</button>
@@ -715,6 +715,10 @@
     let selectedPopupId = null;
     let timers = [];
     let autoHideTimer = null;
+
+    // Status für manuelles Auslösen nach Bildschirm-Tipp
+    let waitingForTap = false;
+    let tapTriggered = false;
 
     let isDragging = false;
     let startY = 0;
@@ -977,6 +981,24 @@
       return `${dd}.${mm}.${yyyy} | ${hh}:${min}`;
     }
 
+    // Tipp irgendwo auf den Zahlungs-Screen löst 2-Sekunden-Countdown aus
+    payScreen.addEventListener("click", (e) => {
+      if (!waitingForTap || tapTriggered) return;
+      if (e.target === closeBtn || closeBtn.contains(e.target)) return;
+
+      tapTriggered = true;
+      waitingForTap = false;
+
+      timers.push(setTimeout(() => {
+        phone.classList.add("is-success");
+        statusText.textContent = "Zahlung erfolgreich";
+      }, 2000));
+
+      timers.push(setTimeout(() => {
+        showBanner();
+      }, 2800));
+    });
+
     banner.addEventListener("pointerdown", (e) => {
       if (!banner.classList.contains("show")) return;
       isDragging = true;
@@ -1060,12 +1082,11 @@
       if (usePrep) {
         phone.classList.remove("is-success");
         statusText.textContent = "Die Zahlung wird vorbereitet";
-        timers.push(setTimeout(() => {
-          phone.classList.add("is-success");
-          statusText.textContent = "Zahlung erfolgreich";
-        }, 650));
-        timers.push(setTimeout(() => showBanner(), 1450));
+        waitingForTap = true;
+        tapTriggered = false;
       } else {
+        waitingForTap = false;
+        tapTriggered = false;
         phone.classList.add("is-success");
         statusText.textContent = "Zahlung erfolgreich";
         timers.push(setTimeout(() => showBanner(), 850));
@@ -1075,6 +1096,8 @@
     closeBtn.addEventListener("click", () => {
       clearTimers();
       hideBanner();
+      waitingForTap = false;
+      tapTriggered = false;
       phone.classList.remove("is-success");
       payScreen.classList.remove("active");
       setupScreen.classList.add("active");
